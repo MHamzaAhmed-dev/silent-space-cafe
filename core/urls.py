@@ -10,4 +10,5 @@ urlpatterns = [
     path('spaces/', views.spaces, name='zones'),
     path('quiet-zones/', views.legacy_spaces, name='legacy_zones'),
     path('book-a-table/', request_seat, name='booking'),
+    path('health/', views.health_check, name='health'),
 ]

@@ -42,7 +42,7 @@
       region.innerHTML = html;
       const table = region.querySelector('.table-scroll');
       if (table) table.scrollLeft = scroll;
-      status.textContent = 'Queue updated. Refreshes every 20 seconds while idle.';
+      status.textContent = `Queue updated at ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'})}. Refreshes every 8 seconds while idle.`;
     } catch (error) {
       status.textContent = 'Update unavailable. Use Refresh queue to try again.';
     } finally {
@@ -51,5 +51,5 @@
     }
   }
   button.addEventListener('click', () => refresh(true));
-  setInterval(() => refresh(), 20000);
+  setInterval(() => refresh(), 8000);
 })();

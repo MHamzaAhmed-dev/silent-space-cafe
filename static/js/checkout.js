@@ -34,4 +34,51 @@
     try {await navigator.clipboard.writeText(button.dataset.copyReceiver);button.textContent = 'Copied';}
     catch {button.textContent = 'Select and copy the number above';}
   });
+
+  // Lightweight customer order tracking polling on receipt page.
+  const tracker = document.querySelector('[data-order-tracking]');
+  if (tracker) {
+    const statusUrl = tracker.dataset.statusUrl;
+    const statusLabel = document.getElementById('tracking-status-label');
+    const paymentLabel = document.getElementById('tracking-payment-label');
+    const updatedNote = document.getElementById('tracking-updated');
+    const messageEl = document.getElementById('tracking-message');
+    const messagesByStatus = {
+      out_delivery: 'Your order is on its way.',
+      ready_pickup: 'Your order is ready for pickup.',
+      preparing: 'We\u2019re preparing your order.',
+      completed: 'Your order is completed. Thank you for visiting Silent Space.',
+    };
+    const activeStep = s => (s === 'ready_pickup' || s === 'out_delivery') ? 'ready' : s;
+    let timer = null;
+    async function poll() {
+      if (document.hidden || tracker.dataset.currentStatus === 'completed') return;
+      try {
+        const resp = await fetch(statusUrl, {credentials: 'same-origin'});
+        if (!resp.ok) return;
+        const data = await resp.json();
+        tracker.dataset.currentStatus = data.status;
+        if (statusLabel) statusLabel.textContent = data.status_display;
+        if (paymentLabel) paymentLabel.textContent = data.payment_status_display;
+        if (messageEl && messagesByStatus[data.status]) messageEl.textContent = messagesByStatus[data.status];
+        tracker.querySelectorAll('[data-step]').forEach(el => {
+          const isCurrent = el.dataset.step === activeStep(data.status);
+          el.style.fontWeight = isCurrent ? '700' : '400';
+          el.style.opacity = isCurrent ? '1' : '0.65';
+        });
+        if (updatedNote) {
+          updatedNote.textContent = `Status checked at ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'})}`;
+        }
+        if (data.status === 'completed' && timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      } catch {
+        // Silent retry on next interval
+      }
+    }
+    if (tracker.dataset.currentStatus !== 'completed') {
+      timer = setInterval(poll, 8000);
+    }
+  }
 })();

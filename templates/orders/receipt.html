@@ -7,14 +7,21 @@
   <p>Reference: <strong class="workflow-reference">{{ order.reference }}</strong></p>
   <p>Service location: <strong>{{ order.location_label }}</strong></p>
   {% if order.fulfilment == 'delivery' %}<p>{{ order.delivery_area_name }} &middot; {{ order.street_address }}</p><p>Delivery fee: Rs. {{ order.delivery_fee|floatformat:"-2"|intcomma }}</p>{% endif %}
-  <section aria-label="Order status"><h2>ORDER</h2><h3>{{ order.get_status_display }}</h3>
-  {% if order.status == 'out_delivery' %}<p>Your order is on its way.</p>
-  {% elif order.status == 'ready_pickup' %}<p>Your order is ready for pickup.</p>
-  {% elif order.status == 'preparing' %}<p>We’re preparing your order.</p>
-  {% elif order.status == 'received' and order.payment_status == 'paid' %}<p>Payment approved. We’ll start preparing your order shortly.</p>{% endif %}</section>
+  <section aria-label="Order status" data-order-tracking data-status-url="{% url 'orders:receipt_status' order.reference %}" data-current-status="{{ order.status }}">
+    <h2>ORDER</h2>
+    <h3 id="tracking-status-label">{{ order.get_status_display }}</h3>
+    <ol aria-label="Order progress" style="display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;padding:0;margin:1rem 0;">
+      <li data-step="received" style="padding:.35rem .75rem;border-radius:999px;font-size:.85rem;border:1px solid currentColor;{% if order.status == 'received' %}font-weight:700;opacity:1;{% else %}opacity:.65;{% endif %}">1. Order Placed</li>
+      <li data-step="preparing" style="padding:.35rem .75rem;border-radius:999px;font-size:.85rem;border:1px solid currentColor;{% if order.status == 'preparing' %}font-weight:700;opacity:1;{% else %}opacity:.65;{% endif %}">2. Preparing</li>
+      <li data-step="ready" style="padding:.35rem .75rem;border-radius:999px;font-size:.85rem;border:1px solid currentColor;{% if order.status == 'ready_pickup' or order.status == 'out_delivery' %}font-weight:700;opacity:1;{% else %}opacity:.65;{% endif %}">3. {% if order.fulfilment == 'delivery' %}Out for delivery{% else %}Ready{% endif %}</li>
+      <li data-step="completed" style="padding:.35rem .75rem;border-radius:999px;font-size:.85rem;border:1px solid currentColor;{% if order.status == 'completed' %}font-weight:700;opacity:1;{% else %}opacity:.65;{% endif %}">4. Completed</li>
+    </ol>
+    <p id="tracking-message">{% if order.status == 'out_delivery' %}Your order is on its way.{% elif order.status == 'ready_pickup' %}Your order is ready for pickup.{% elif order.status == 'preparing' %}We’re preparing your order.{% elif order.status == 'received' and order.payment_status == 'paid' %}Payment approved. We’ll start preparing your order shortly.{% elif order.status == 'completed' %}Your order is completed. Thank you for visiting Silent Space.{% endif %}</p>
+    <p id="tracking-updated" style="font-size:.8rem;opacity:.75;" aria-live="polite"></p>
+  </section>
   <ul>{% for line in order.lines.all %}<li>{{ line.quantity }} &times; {{ line.name }} &middot; Rs. {{ line.subtotal|floatformat:"-2"|intcomma }}</li>{% endfor %}</ul>
   <p><strong>Total: Rs. {{ order.total|floatformat:"-2"|intcomma }}</strong></p>
-  <p>Payment: {{ order.get_payment_method_display|default:'Arrange with staff' }} &middot; <strong>{{ order.get_payment_status_display }}</strong></p>
+  <p>Payment: {{ order.get_payment_method_display|default:'Arrange with staff' }} &middot; <strong id="tracking-payment-label">{{ order.get_payment_status_display }}</strong></p>
   <section aria-label="Payment status"><h2>PAYMENT</h2>
   {% if order.payment_status == 'pending' %}<p>Pending verification: We’re checking your transfer.</p>
   {% elif order.payment_status == 'paid' %}<p>Approved: Payment approved.</p>

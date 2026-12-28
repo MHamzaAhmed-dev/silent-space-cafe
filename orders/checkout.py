@@ -113,3 +113,19 @@ def receipt(request, reference):
     from .forms import TransactionReferenceForm, manual_transfers_allowed
     return render(request, 'orders/receipt.html', {'order': order, 'payment_form': TransactionReferenceForm(),
         'staging_mode': getattr(settings, 'STAGING_MODE', False) and not manual_transfers_allowed()})
+
+
+@never_cache
+@require_safe
+def receipt_status(request, reference):
+    """Non-sensitive JSON status endpoint for customer order tracking polling."""
+    from django.http import JsonResponse
+    order = get_object_or_404(DineInOrder, reference=reference)
+    return JsonResponse({
+        'reference': str(order.reference),
+        'status': order.status,
+        'status_display': order.get_status_display(),
+        'payment_status': order.payment_status,
+        'payment_status_display': order.get_payment_status_display(),
+        'fulfilment': order.fulfilment,
+    })
