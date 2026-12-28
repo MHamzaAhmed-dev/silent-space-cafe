@@ -21,12 +21,12 @@ if os.getenv('SILENT_SPACE_SKIP_DOTENV') != '1':
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Environment mode
-DJANGO_ENV = os.getenv('DJANGO_ENV', 'development').strip().lower()
+DJANGO_ENV = os.getenv('APP_ENV', os.getenv('DJANGO_ENV', 'development')).strip().lower()
 IS_VERCEL = os.getenv('VERCEL', '').strip() == '1'
 IS_PRODUCTION = DJANGO_ENV == 'production' or IS_VERCEL
 
 # Security
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-fallback-key-do-not-use-in-production')
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or os.getenv('SECRET_KEY', 'django-insecure-fallback-key-do-not-use-in-production')
 # Prefer a Django-specific variable: some shells already define DEBUG=release.
 # Keep the legacy DEBUG setting for existing deployments.
 DEBUG = False if IS_PRODUCTION else os.getenv('DJANGO_DEBUG', os.getenv('DEBUG', 'True')).strip().lower() in ('true', '1', 'yes', 'on')
@@ -161,8 +161,8 @@ MEDIA_URL = os.getenv('MEDIA_URL', '/media/')
 MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
 
 SUPABASE_URL = os.getenv('SUPABASE_URL', '').strip()
-SUPABASE_SERVICE_ROLE_KEY = os.getenv('SUPABASE_SERVICE_ROLE_KEY', '').strip()
-SUPABASE_STORAGE_BUCKET = os.getenv('SUPABASE_STORAGE_BUCKET', 'silent-space-media').strip()
+SUPABASE_SERVICE_ROLE_KEY = (os.getenv('SUPABASE_SECRET_KEY') or os.getenv('SUPABASE_SERVICE_ROLE_KEY', '')).strip()
+SUPABASE_STORAGE_BUCKET = os.getenv('SUPABASE_STORAGE_BUCKET', 'cafe-media').strip()
 SUPABASE_STORAGE_PUBLIC_URL = os.getenv('SUPABASE_STORAGE_PUBLIC_URL', '').strip()
 
 _default_storage = (

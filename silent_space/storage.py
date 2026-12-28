@@ -25,8 +25,8 @@ class SupabaseStorage(Storage):
 
     def __init__(self, supabase_url=None, service_key=None, bucket=None, public_url=None, timeout=20):
         self.supabase_url = (supabase_url or getattr(settings, 'SUPABASE_URL', '')).rstrip('/')
-        self.service_key = service_key or getattr(settings, 'SUPABASE_SERVICE_ROLE_KEY', '')
-        self.bucket = bucket or getattr(settings, 'SUPABASE_STORAGE_BUCKET', 'silent-space-media')
+        self.service_key = service_key or getattr(settings, 'SUPABASE_SECRET_KEY', '') or getattr(settings, 'SUPABASE_SERVICE_ROLE_KEY', '')
+        self.bucket = bucket or getattr(settings, 'SUPABASE_STORAGE_BUCKET', 'cafe-media')
         self.public_url = (public_url or getattr(settings, 'SUPABASE_STORAGE_PUBLIC_URL', '')).rstrip('/')
         self.timeout = timeout
         if not self.supabase_url or not self.service_key or not self.bucket:
