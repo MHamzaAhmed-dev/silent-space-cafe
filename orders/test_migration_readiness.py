@@ -100,3 +100,20 @@ class MigrationReadinessTests(TestCase):
         url = storage.url('menu/products/rose.webp')
         self.assertEqual(url, 'https://example.supabase.co/storage/v1/object/public/silent-space-media/menu/products/rose.webp')
         self.assertNotIn('super-secret-service-key', url)
+
+    def test_csrf_enforced_on_staff_login(self):
+        from django.test import Client
+        csrf_client = Client(enforce_csrf_checks=True)
+        get_resp = csrf_client.get(reverse('staff:login'))
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertIn('csrftoken', get_resp.cookies)
+        bad_post = csrf_client.post(reverse('staff:login'), {'username': 'opsadmin', 'password': 'StrongPass123!'})
+        self.assertEqual(bad_post.status_code, 403)
+        token = get_resp.cookies['csrftoken'].value
+        good_post = csrf_client.post(
+            reverse('staff:login'),
+            {'username': 'opsadmin', 'password': 'StrongPass123!', 'csrfmiddlewaretoken': token},
+            follow=False,
+        )
+        self.assertEqual(good_post.status_code, 302)
+        self.assertEqual(good_post.url, reverse('staff:overview'))
