@@ -1,0 +1,20 @@
+# Exclude local secrets, databases, virtualenvs, and non-runtime artifacts
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+db.sqlite3
+venv/
+env/
+.venv/
+__pycache__/
+*.pyc
+.git/
+design-references/
+artifacts/
+media/
+staticfiles/
+docs/
+tests/
+tools/
