@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Case, IntegerField, Q, Value, When
+from decimal import Decimal
+from django.db.models import Case, IntegerField, Q, Sum, Value, When
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -58,9 +59,25 @@ def overview(request):
     context = page_context(request, 'Overview', 'overview', now=now)
     if can_view(request.user, 'orders.dineinorder'):
         orders = DineInOrder.objects.all()
-        context.update(received_count=orders.filter(status='received').count(),
-                       preparing_count=orders.filter(status='preparing').count(),
-                       urgent_orders=orders.filter(status='received').order_by('created_at', 'pk')[:5])
+        today_orders = orders.filter(created_at__date=today)
+        paid_orders = orders.filter(payment_status='paid')
+        paid_today = paid_orders.filter(created_at__date=today)
+        context.update(
+            total_orders_count=orders.count(),
+            today_orders_count=today_orders.count(),
+            received_count=orders.filter(status='received').count(),
+            preparing_count=orders.filter(status='preparing').count(),
+            completed_count=orders.filter(status='completed').count(),
+            today_paid_sales=paid_today.aggregate(total=Sum('total'))['total'] or Decimal('0.00'),
+            total_paid_sales=paid_orders.aggregate(total=Sum('total'))['total'] or Decimal('0.00'),
+            urgent_orders=orders.filter(status='received').order_by('created_at', 'pk')[:5],
+        )
+    if can_view(request.user, 'menu.menuitem'):
+        menu_items = MenuItem.objects.all()
+        context.update(
+            menu_total_count=menu_items.count(),
+            menu_active_count=menu_items.filter(active=True).count(),
+        )
     if can_view(request.user, 'bookings.reservationrequest'):
         bookings = ReservationRequest.objects.all()
         arrivals = upcoming(bookings.filter(status='approved', date=today), now).order_by('date', 'time', 'pk')

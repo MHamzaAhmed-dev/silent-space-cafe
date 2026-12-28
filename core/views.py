@@ -37,3 +37,17 @@ def legacy_spaces(request):
     url = reverse('core:zones')
     query = request.GET.urlencode()
     return redirect(url + ('?' + query if query else ''), permanent=True)
+
+
+@require_safe
+def health_check(request):
+    """Lightweight health probe; never exposes credentials, hosts, or tracebacks."""
+    from django.db import connection
+    from django.http import JsonResponse
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+            cursor.fetchone()
+        return JsonResponse({'status': 'ok', 'database': 'ok'})
+    except Exception:
+        return JsonResponse({'status': 'error', 'database': 'unavailable'}, status=503)

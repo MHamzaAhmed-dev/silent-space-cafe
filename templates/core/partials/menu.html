@@ -14,7 +14,13 @@
         <div class="menu-copy">
           <div class="menu-name-price"><h3>{{ item.name }}</h3><span class="menu-price">Rs. {{ item.price|floatformat:"-2"|intcomma }}</span></div>
           <p>{{ item.description }}</p>
-          <div class="card-bottom"><span>Available to order</span><form method="post" action="{% url 'orders:bag_change' item.pk 'add' %}">{% csrf_token %}<button type="submit" aria-label="Add {{ item.name }} to bag"><span aria-hidden="true">+</span></button></form></div>
+          <div class="card-bottom">
+            <span>Available to order</span>
+            <div style="display:flex;gap:.5rem;align-items:center;">
+              <form method="post" action="{% url 'orders:bag_change' item.pk 'buy' %}">{% csrf_token %}<button type="submit" class="text-link" style="font-size:.82rem;background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;" aria-label="Buy {{ item.name }} now">Buy now</button></form>
+              <form method="post" action="{% url 'orders:bag_change' item.pk 'add' %}">{% csrf_token %}<button type="submit" aria-label="Add {{ item.name }} to bag"><span aria-hidden="true">+</span></button></form>
+            </div>
+          </div>
         </div>
       </article>
       {% empty %}<p class="menu-empty">No menu items are available right now. Please check back soon.</p>{% endfor %}
